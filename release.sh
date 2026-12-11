@@ -4,7 +4,7 @@
 # Needs the "Tuck Signing" identity and Sparkle's private EdDSA key in this Mac's keychain.
 set -e
 cd "${0:a:h}"
-REPO=isoglu/tuck
+REPO=isoglu/Tuck
 V=$(<VERSION)
 [ -z "$(git status --porcelain)" ] || { echo "commit your changes first"; exit 1; }
 ! git rev-parse -q --verify "refs/tags/v$V" >/dev/null || { echo "v$V is already tagged: raise VERSION first"; exit 1; }

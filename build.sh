@@ -4,7 +4,7 @@
 #   ./build.sh <dir>   only build <dir>/Tuck.app (release.sh does this)
 set -e
 cd "${0:a:h}"
-REPO=isoglu/tuck
+REPO=isoglu/Tuck
 VERSION=$(<VERSION)
 SPARKLE=2.10.1
 SPARKLE_SHA256=1a856d2a9edb8e628de88121d7be04cf0e2167f8641650b78fca00b14244cf27
