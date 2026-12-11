@@ -40,4 +40,5 @@ echo "built: dist/Tuck-$V.dmg, dist/Tuck-$V.zip, dist/appcast.xml"
 
 read -r "ok?Publish v$V to github.com/$REPO? [y/N] " || true
 [ "$ok" = y ] || { echo "not published"; exit 0; }
+git push -q origin HEAD  # the release tag goes on GitHub's main, so it must hold what was just built
 gh release create "v$V" "dist/Tuck-$V.dmg" "dist/Tuck-$V.zip" dist/appcast.xml --repo "$REPO" --title "Tuck $V" --generate-notes
