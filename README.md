@@ -40,7 +40,7 @@ macOS remembers where every icon sits, so your choices survive restarts. Tuck ke
 
 ## Updates
 
-Tuck updates itself with [Sparkle](https://sparkle-project.org). Once a day it checks the latest GitHub release and downloads any update in the background. The update is installed when Tuck next quits or the Mac restarts. Every update carries an EdDSA signature, and Tuck refuses any update that fails the check. You can also choose **Check for Updates…** in the menu.
+Tuck updates itself with [Sparkle](https://sparkle-project.org). Once a day it checks the latest GitHub release and, if there is an update, downloads and installs it in the background. The new version runs the next time Tuck starts or the Mac restarts. Every update carries an EdDSA signature, and Tuck refuses any update that fails the check. You can also choose **Check for Updates…** in the menu.
 
 ## Build from source
 
@@ -52,7 +52,7 @@ This needs the Xcode Command Line Tools. The script downloads Sparkle 2.10.1 and
 
 Self-check: `~/Applications/Tuck.app/Contents/MacOS/Tuck --selftest`
 
-The images in `docs/` are drawn by code: `swift icon.swift docs/icon.png && swift docs/visuals.swift`.
+The images in `docs/` are drawn by code: `swift icon.swift docs/icon.png && swift docs/visuals.swift`. The drawn copies come out about twice the size; the committed ones are re-encoded losslessly (Pillow, `optimize=True`), so redo that step after regenerating.
 
 ## Release (maintainer)
 

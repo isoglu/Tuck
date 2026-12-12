@@ -25,8 +25,12 @@ OUT=${1:-$(mktemp -d)}
 APP=$OUT/Tuck.app
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/Resources"
 swiftc -O Tuck.swift -F vendor -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks -o "$APP/Contents/MacOS/Tuck"
-ditto vendor/Sparkle.framework "$APP/Contents/Frameworks/Sparkle.framework"
+FW="$APP/Contents/Frameworks/Sparkle.framework"
+ditto vendor/Sparkle.framework "$FW"
 cp vendor/LICENSE "$APP/Contents/Resources/Sparkle LICENSE.txt"  # Sparkle's MIT license must travel with it
+# headers and module maps are build-time only, the runtime never reads them (~220 K back);
+# the signing loop below re-seals the framework without them
+rm -rf "$FW/Versions/B/Headers" "$FW/Versions/B/PrivateHeaders" "$FW/Versions/B/Modules" "$FW/Headers" "$FW/PrivateHeaders" "$FW/Modules"
 
 ICONS=$(mktemp -d)
 mkdir "$ICONS/Tuck.iconset"
