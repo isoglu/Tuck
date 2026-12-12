@@ -11,9 +11,9 @@ import Sparkle
 // Text of one line: the app's name plus what the icon says about itself, without repeating the name.
 func label(app: String, description: String?, title: String?) -> String {
     let name = app.replacingOccurrences(of: "MenuBarExtra", with: "")
-    let detail = [description, title].lazy
+    let detail = [description, title]
         .compactMap { $0?.split(separator: "\n").first?.trimmingCharacters(in: .whitespaces) }
-        .first { !$0.isEmpty && !(!$0.contains(" ") && $0.contains(".")) } ?? ""  // skip ids like apple.passwords
+        .first { !$0.isEmpty && ($0.contains(" ") || !$0.contains(".")) } ?? ""  // skip ids like apple.passwords
     return detail.isEmpty ? name : detail.contains(name) ? detail : "\(name) – \(detail)"
 }
 
@@ -23,7 +23,10 @@ func attr(_ el: AXUIElement, _ key: String) -> CFTypeRef? {
 }
 
 func frame(_ el: AXUIElement) -> CGRect? {
-    guard let p = attr(el, kAXPositionAttribute), let s = attr(el, kAXSizeAttribute) else { return nil }
+    // Check the CF type IDs first: the casts themselves are unchecked reinterpretations,
+    // so a misbehaving app returning the wrong type must not take Tuck down with it.
+    guard let p = attr(el, kAXPositionAttribute), let s = attr(el, kAXSizeAttribute),
+          CFGetTypeID(p) == AXValueGetTypeID(), CFGetTypeID(s) == AXValueGetTypeID() else { return nil }
     var origin = CGPoint.zero, size = CGSize.zero
     AXValueGetValue(p as! AXValue, .cgPoint, &origin)
     AXValueGetValue(s as! AXValue, .cgSize, &size)
@@ -82,11 +85,15 @@ final class Tuck: NSObject, NSApplicationDelegate, NSMenuDelegate {
         for app in NSWorkspace.shared.runningApplications where app.processIdentifier != getpid() {
             let ax = AXUIElementCreateApplication(app.processIdentifier)
             AXUIElementSetMessagingTimeout(ax, 0.1)  // a hung app must not freeze the menu
-            guard let bar = attr(ax, "AXExtrasMenuBar"), let kids = attr(bar as! AXUIElement, kAXChildrenAttribute) as? [AXUIElement] else { continue }
+            guard let barRef = attr(ax, "AXExtrasMenuBar"), CFGetTypeID(barRef) == AXUIElementGetTypeID(),
+                  let kids = attr(barRef as! AXUIElement, kAXChildrenAttribute) as? [AXUIElement] else { continue }
+            var img: NSImage?  // the app's icon, copied once and shared by all of its extras
             for el in kids where !pinned.contains(attr(el, "AXIdentifier") as? String ?? "") {
                 guard let f = frame(el), f.width > 0 else { continue }
-                let img = app.icon?.copy() as? NSImage
-                img?.size = NSSize(width: 16, height: 16)
+                if img == nil, let src = app.icon {
+                    img = src.copy() as? NSImage
+                    img?.size = NSSize(width: 16, height: 16)
+                }
                 out.append(Extra(line: label(app: app.localizedName ?? "?", description: attr(el, kAXDescriptionAttribute) as? String,
                                              title: attr(el, kAXTitleAttribute) as? String),
                                  icon: img, pid: app.processIdentifier, el: el, x: f.minX, tucked: f.maxX <= edge))
@@ -124,13 +131,21 @@ final class Tuck: NSObject, NSApplicationDelegate, NSMenuDelegate {
         _ = add("Quit Tuck", #selector(quit))
     }
 
-    // Unfold, give the bar a moment to lay out (and our menu to close), then act on the icon where it now is.
+    // Unfold, then act on the icon where it now is. The frame is polled until two reads agree, so a slow
+    // bar layout can't make us click a stale spot — the old fixed 0.3 s sleep could. Worst case still 0.3 s.
     func unfolded(_ x: Extra, _ then: @escaping (CGRect) -> Void) {
         fold(false)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [self] in
-            guard let f = frame(x.el) else { return fold(true) }
-            then(f)
+        var last: CGRect?
+        var polls = 1
+        func poll() {
+            guard let f = frame(x.el) else { return fold(true) }  // the icon's app quit, or it hung
+            if let last, last == f { return then(f) }             // frame settled: safe to click
+            last = f
+            guard polls < 4 else { return then(f) }               // still moving after 0.3 s: use the latest frame
+            polls += 1
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: poll)
         }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: poll)
     }
 
     @objc func pick(_ sender: NSMenuItem) {
@@ -139,10 +154,11 @@ final class Tuck: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let before = onScreenWindows(x.pid)
             mouse(.leftMouseDown, CGPoint(x: f.midX, y: f.midY))
             mouse(.leftMouseUp, CGPoint(x: f.midX, y: f.midY))
-            // fold again once the menu or panel the click opened is closed (or after 1.5 s if it opened none)
+            // fold again once the menu or panel the click opened is closed (or ~1 s after the click if it opened none)
             // shortcut: an icon that opens a normal app window keeps the bar unfolded until that window closes or Tuck is clicked
+            watch?.invalidate()  // defensive: never let two watchers fold the bar for different icons
             var ticks = 0
-            watch = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [self] t in
+            watch = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [self] t in
                 ticks += 1
                 if ticks > 3 && onScreenWindows(x.pid).isSubset(of: before) { t.invalidate(); fold(true) }
             }
@@ -158,9 +174,9 @@ final class Tuck: NSObject, NSApplicationDelegate, NSMenuDelegate {
             DispatchQueue.global().async {
                 mouse(.leftMouseDown, from, .maskCommand)
                 usleep(150_000)
-                for i in 1...20 {
-                    mouse(.leftMouseDragged, CGPoint(x: from.x + (to.x - from.x) * CGFloat(i) / 20, y: from.y), .maskCommand)
-                    usleep(25_000)
+                for i in 1...16 {
+                    mouse(.leftMouseDragged, CGPoint(x: from.x + (to.x - from.x) * CGFloat(i) / 16, y: from.y), .maskCommand)
+                    usleep(20_000)
                 }
                 usleep(200_000)
                 mouse(.leftMouseUp, to, .maskCommand)
@@ -187,6 +203,9 @@ if CommandLine.arguments.contains("--selftest") {
     precondition(label(app: "OneDrive", description: nil, title: "OneDrive – Personal\nUp to date") == "OneDrive – Personal")
     precondition(label(app: "PasswordsMenuBarExtra", description: nil, title: "apple.passwords") == "Passwords")
     precondition(label(app: "Cloudflare WARP", description: nil, title: "") == "Cloudflare WARP")
+    precondition(label(app: "Feeds", description: nil, title: nil) == "Feeds")
+    precondition(label(app: "Feeds", description: "com.apple.feedprovider", title: nil) == "Feeds")  // id-only detail skipped
+    precondition(label(app: "Feeds", description: "com.apple.feedprovider", title: "Now Reading") == "Feeds – Now Reading")
     print("selftest ok")
     exit(0)
 }
