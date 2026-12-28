@@ -9,7 +9,7 @@ About 200 lines of Swift, and nothing runs in the background: Tuck only does wor
 
 <p align="center">
   <a href="https://github.com/isoglu/Tuck/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/isoglu/Tuck?label=release&color=2b4fb8"></a>
-  <a href="https://github.com/isoglu/Tuck/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/isoglu/Tuck?style=flat&logo=github&label=stars&color=2b4fb8"></a>
+  <a href="https://github.com/isoglu/Tuck"><img alt="GitHub stars" src="https://img.shields.io/github/stars/isoglu/Tuck?style=flat&logo=github&label=stars&color=2b4fb8"></a>
   <a href="https://github.com/isoglu/Tuck/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/isoglu/Tuck/actions/workflows/tests.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2b4fb8"></a>
   <img alt="macOS 13 or later" src="https://img.shields.io/badge/macOS-13%2B-2b4fb8?logo=apple&logoColor=white">
