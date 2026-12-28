@@ -1,6 +1,8 @@
 // Draws the README and release images into docs/: hero, before-after, menu, how-it-works.
 // The menu bar contents are made-up examples, not anyone's real apps.
 // Usage, from the repo root: swift icon.swift docs/icon.png && swift docs/visuals.swift
+// With a folder it writes the frames of docs/tuck.webp there instead, 25 a second:
+//   swift docs/visuals.swift <folder> && img2webp -loop 0 -lossy -q 82 -d 40 <folder>/*.png -o docs/tuck.webp
 import AppKit
 
 func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> NSColor {
@@ -9,8 +11,10 @@ func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> NSColor {
 let white = NSColor.white, ink = rgb(0x1d1d1f), blue = rgb(0x0a84ff)
 
 // Every image is drawn at 2x with a top-left origin.
-func png(_ name: String, _ w: CGFloat, _ h: CGFloat, _ draw: () -> Void) {
-    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(w * 2), pixelsHigh: Int(h * 2), bitsPerSample: 8, samplesPerPixel: 4,
+let frames = CommandLine.arguments.dropFirst().first
+func png(_ name: String, _ w: CGFloat, _ h: CGFloat, scale: CGFloat = 2, _ draw: () -> Void) {
+    if frames != nil, !name.hasPrefix("/") { return }
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(w * scale), pixelsHigh: Int(h * scale), bitsPerSample: 8, samplesPerPixel: 4,
                                hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
     rep.size = NSSize(width: w, height: h)
     let cg = NSGraphicsContext(bitmapImageRep: rep)!.cgContext
@@ -19,7 +23,7 @@ func png(_ name: String, _ w: CGFloat, _ h: CGFloat, _ draw: () -> Void) {
     NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: true)
     draw()
     NSGraphicsContext.current = nil
-    try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "docs/\(name).png"))
+    try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: name.hasPrefix("/") ? name + ".png" : "docs/\(name).png"))
 }
 
 func font(_ size: CGFloat, _ weight: NSFont.Weight) -> NSFont { .systemFont(ofSize: size, weight: weight) }
@@ -253,4 +257,70 @@ png("how-it-works", 1200, 410) {
         wrapped(body, NSRect(x: card.minX + 24, y: card.minY + 116, width: card.width - 48, height: 100), 16, .regular, white.withAlphaComponent(0.78))
     }
 }
-print("wrote docs/hero.png, before-after.png, menu.png, how-it-works.png")
+
+// 5. The film: the bar folds, a click lists the tucked icons, and the picked one opens where it always does.
+func film(_ t: CGFloat) {
+    func grow(_ from: CGFloat, _ length: CGFloat) -> CGFloat { let x = max(0, min(1, (t - from) / length)); return x * x * (3 - 2 * x) }
+    func faded(_ alpha: CGFloat, _ draw: () -> Void) {
+        guard alpha > 0 else { return }
+        let cg = NSGraphicsContext.current!.cgContext
+        cg.saveGState(); cg.setAlpha(alpha); cg.beginTransparencyLayer(auxiliaryInfo: nil); draw(); cg.endTransparencyLayer(); cg.restoreGState()
+    }
+    let page = NSRect(x: 0, y: 0, width: 1200, height: 620)
+    wallpaper(page)
+    NSGraphicsContext.saveGraphicsState()
+    NSBezierPath(roundedRect: page, xRadius: 18, yRadius: 18).addClip()
+    rgb(0xffffff, 0.08).setFill()
+    NSRect(x: 0, y: 0, width: 1200, height: 34).fill()
+
+    // the bar: 1 is folded, 0 is unfolded
+    let fold = grow(1.6, 0.7) - grow(6.5, 0.45) + grow(9.0, 0.6) - grow(10.6, 0.6)
+    let right = bar(kept, right: 1176, midY: 17), button = NSRect(x: right[0].minX - 33, y: 5, width: 18, height: 24)
+    let pressed = grow(3.7, 0.1) - grow(6.4, 0.1)
+    rgb(0xffffff, 0.22 * pressed).setFill()
+    NSBezierPath(roundedRect: button.insetBy(dx: -7, dy: 1), xRadius: 6, yRadius: 6).fill()
+    symbol(tuckIcon.sym!, button.midX, 17, 14)
+    let open = bar(tucked, right: button.minX - 15 - fold * 1250, midY: 17)
+    let calendar = open[8]
+
+    // the list under ≡
+    faded(grow(3.75, 0.15) - grow(6.35, 0.15)) {
+        let rows: [Row] = apps.enumerated().map { i, a in .item(a.0, tile: (a.1, a.2), selected: i == 8 && t > 5.35) } + [
+            .sep, .item("Choose Icons to Tuck", arrow: true), .item("Show All Icons (⌘-drag to arrange)"), .sep, .item("Open at Login", check: true), .item("Check for Updates…"), .item("Quit Tuck")]
+        menu(rows, x: 1200 - 300 - 14, y: 40, width: 300)
+    }
+    // the calendar's own menu, where it always opens
+    faded(grow(6.95, 0.15) - grow(8.8, 0.15)) {
+        rgb(0xffffff, 0.22).setFill()
+        NSBezierPath(roundedRect: calendar.insetBy(dx: -7, dy: 1), xRadius: 6, yRadius: 6).fill()
+        bar([tucked[8]], right: calendar.maxX, midY: 17)
+        menu([.item("Now: Standup, until 9:45", tile: ("calendar", 0xff3b30)), .sep, .item("10:30  Plan the week"), .item("13:00  Lunch"), .item("15:00  Call with the printer"), .sep, .item("Open Calendar")], x: calendar.minX - 10, y: 40, width: 260)
+    }
+    // what is going on
+    let notes: [(CGFloat, CGFloat, String, String)] = [
+        (0, 1.6, "20 icons", "fighting for space in the menu bar."), (2.0, 3.6, "One icon", "plus the few you choose to keep."),
+        (3.8, 6.4, "Click ≡", "Every tucked icon, one per line."), (6.6, 8.9, "Pick a line", "It opens as if you clicked it in the bar."), (9.2, 10.6, "Tucked away", "until the next click.")]
+    for (from, to, title, body) in notes {
+        faded((from == 0 ? 1 : grow(from, 0.25)) - grow(to, 0.25)) {
+            text(title, 64, 236, 76, .bold)
+            text(body, 68, 332, 26, .medium, white.withAlphaComponent(0.82))
+        }
+    }
+    faded(grow(10.75, 0.25)) { text(notes[0].2, 64, 236, 76, .bold); text(notes[0].3, 68, 332, 26, .medium, white.withAlphaComponent(0.82)) }
+    // the pointer: to ≡, to the calendar line, away
+    let a = NSPoint(x: 760, y: 470), b = NSPoint(x: button.midX - 2, y: 16), c = NSPoint(x: 1010, y: 40 + 6 + 26 * 8 + 12)
+    let go = grow(2.7, 0.8), down = grow(4.4, 0.8), back = grow(8.6, 1)
+    func path(_ k: KeyPath<NSPoint, CGFloat>) -> CGFloat { a[keyPath: k] + (b[keyPath: k] - a[keyPath: k]) * go + (c[keyPath: k] - b[keyPath: k]) * down + (a[keyPath: k] - c[keyPath: k]) * back }
+    let press = 1.6 - 0.24 * (grow(3.6, 0.08) - grow(3.75, 0.1) + grow(6.2, 0.08) - grow(6.35, 0.1))
+    faded(grow(2.4, 0.3) - grow(9.3, 0.3)) {
+        let outline: [(CGFloat, CGFloat)] = [(0, 0), (0, 17), (4, 13.2), (6.9, 19.6), (9.5, 18.5), (6.7, 12.2), (12, 12.2)], p = NSBezierPath()
+        for (i, o) in outline.enumerated() { let q = NSPoint(x: path(\.x) + o.0 * press, y: path(\.y) + o.1 * press); i == 0 ? p.move(to: q) : p.line(to: q) }
+        p.close(); p.lineJoinStyle = .round; p.lineWidth = 3
+        white.setStroke(); p.stroke(); NSColor.black.setFill(); p.fill()
+    }
+    NSGraphicsContext.restoreGraphicsState()
+}
+if let frames {
+    for i in 0..<285 { png("\(frames)/\(String(format: "%03d", i))", 1200, 620, scale: 1.4) { film(CGFloat(i) / 25) } }
+    print("wrote the frames of tuck.webp")
+} else { print("wrote docs/hero.png, before-after.png, menu.png, how-it-works.png") }
