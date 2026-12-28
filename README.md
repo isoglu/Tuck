@@ -1,14 +1,34 @@
 <p align="center"><img src="docs/hero.png" alt="Tuck: one icon for a crowded Mac menu bar" width="100%"></p>
 
-# Tuck
+<p align="center"><strong>Hides the menu bar icons you don't need to see behind a single icon.</strong></p>
 
-Tuck hides the menu bar icons you don't need to see behind a single icon. Click it and every tucked icon is listed on its own line. Pick one and it opens as if you had clicked it in the bar.
+<p align="center">
+Click it and every tucked icon is listed on its own line. Pick one and it opens as if you had clicked it in the bar.<br>
+About 200 lines of Swift, and nothing runs in the background: Tuck only does work when you click its icon.
+</p>
 
-Tuck is about 200 lines of Swift. It doesn't run anything in the background: it only does work when you click its icon.
+<p align="center">
+  <a href="https://github.com/isoglu/Tuck/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/isoglu/Tuck?label=release&color=2b4fb8"></a>
+  <a href="https://github.com/isoglu/Tuck/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/isoglu/Tuck?style=flat&logo=github&label=stars&color=2b4fb8"></a>
+  <a href="https://github.com/isoglu/Tuck/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/isoglu/Tuck/actions/workflows/tests.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2b4fb8"></a>
+  <img alt="macOS 13 or later" src="https://img.shields.io/badge/macOS-13%2B-2b4fb8?logo=apple&logoColor=white">
+  <img alt="Written in Swift with AppKit" src="https://img.shields.io/badge/Swift-AppKit-2b4fb8?logo=swift&logoColor=white">
+  <a href="https://isoglu.com"><img alt="By Sinan Isoglu" src="https://img.shields.io/badge/by-Sinan%20Isoglu-8aa0ad"></a>
+</p>
 
-<p align="center"><img src="docs/before-after.png" alt="The same menu bar before Tuck, with 20 icons, and with Tuck, with one icon plus Wi-Fi, battery, Spotlight, Control Center and the clock" width="100%"></p>
+<p align="center">
+  <a href="https://github.com/isoglu/Tuck/releases/latest"><img alt="Download for Mac" src="https://img.shields.io/badge/Download%20for%20Mac-0a84ff?style=for-the-badge&logo=apple&logoColor=white"></a>
+</p>
 
-**[Download Tuck](https://github.com/isoglu/Tuck/releases/latest)** · free, open source, macOS 13 or later
+<p align="center"><a href="#install">Install</a> · <a href="#use">Use</a> · <a href="#how-it-works">How it works</a> · <a href="#build-from-source">Build from source</a> · <a href="#limits">Limits</a></p>
+
+<p align="center">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/before-after.png">
+  <img src="docs/tuck.webp" alt="A menu bar with 20 icons folds into one. A click on it lists the hidden icons, and picking the calendar opens its menu in the bar as always. Then the bar folds again." width="100%">
+</picture>
+</p>
 
 ## Install
 

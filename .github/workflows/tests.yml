@@ -1,0 +1,11 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./build.sh "$RUNNER_TEMP" # builds the app and runs its self-check
