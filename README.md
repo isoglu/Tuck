@@ -1,4 +1,6 @@
-<p align="center"><img src="docs/hero.png" alt="Tuck: one icon for a crowded Mac menu bar" width="100%"></p>
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/hero-night.svg"><img src="docs/hero.svg" alt="Blue jeans. The icons of a crowded menu bar are pins on the waistband. They jump into the pocket until only Tuck's own icon is left. A click on it, and the list comes out of the pocket." width="100%"></picture>
+</p>
 
 <p align="center"><strong>Hides the menu bar icons you don't need to see behind a single icon.</strong></p>
 
@@ -21,7 +23,7 @@ About 200 lines of Swift, and nothing runs in the background: Tuck only does wor
   <a href="https://github.com/isoglu/Tuck/releases/latest"><img alt="Download for Mac" src="https://img.shields.io/badge/Download%20for%20Mac-0a84ff?style=for-the-badge&logo=apple&logoColor=white"></a>
 </p>
 
-<p align="center"><a href="#install">Install</a> · <a href="#use">Use</a> · <a href="#how-it-works">How it works</a> · <a href="#build-from-source">Build from source</a> · <a href="#limits">Limits</a></p>
+<p align="center"><a href="#what-it-does">What it does</a> · <a href="#install">Install</a> · <a href="#use">Use</a> · <a href="#how-it-works">How it works</a> · <a href="#build-from-source">Build from source</a> · <a href="#limits">Limits</a></p>
 
 <p align="center">
 <picture>
@@ -29,6 +31,35 @@ About 200 lines of Swift, and nothing runs in the background: Tuck only does wor
   <img src="docs/tuck.webp" alt="A menu bar with 20 icons folds into one. A click on it lists the hidden icons, and picking the calendar opens its menu in the bar as always. Then the bar folds again." width="100%">
 </picture>
 </p>
+
+## What it does
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/pick-night.svg"><img src="docs/pick.svg" alt="A list comes out of a jeans pocket. Calendar is picked, its pin jumps back to the bar and opens its month" width="100%"></picture>
+<h3>Pick a line, and it opens</h3>
+<p>One click lists every tucked icon by name. The one you pick opens as if you had clicked it in the bar.</p>
+</td>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/choose-night.svg"><img src="docs/choose.svg" alt="Five pins with a box under each. Two are ticked and jump into the pocket" width="100%"></picture>
+<h3>You choose who hides</h3>
+<p>Tick an icon to tuck it, tick it again to bring it back. macOS remembers your choice, also after a restart.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/tape-night.svg"><img src="docs/tape.svg" alt="A tape measure rolls out and pushes every pin out of the picture" width="100%"></picture>
+<h3>The trick is a tape measure</h3>
+<p>Tuck's divider grows to 10,000 points. That doesn't fit, so macOS moves everything left of it off screen.</p>
+</td>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/small-night.svg"><img src="docs/small.svg" alt="A needle sews a few lines of code and then lies still" width="100%"></picture>
+<h3>Small, and mostly asleep</h3>
+<p>About 200 lines of Swift. Apart from a daily update check, Tuck only does something when you click it.</p>
+</td>
+</tr>
+</table>
 
 ## Install
 
@@ -51,8 +82,6 @@ macOS remembers where every icon sits, so your choices survive restarts. Tuck ke
 
 ## How it works
 
-<p align="center"><img src="docs/how-it-works.png" alt="Tuck's divider is 10,000 points wide, so macOS pushes it and every icon to its left off screen. Click ≡ to list the tucked icons, pick a line to open one, close it and the bar folds again." width="100%"></p>
-
 - **Hiding:** Tuck puts a divider in the menu bar. To fold, it makes the divider 10,000 points wide. That doesn't fit, so macOS hides the divider and every icon to its left. Hidden Bar and Ice use the same trick.
 - **Listing:** Tuck reads each app's menu bar icons through the Accessibility API (`AXExtrasMenuBar`).
 - **Opening and moving:** Tuck opens an icon with a real mouse click and moves it with a ⌘-drag, exactly what you would do by hand. Some apps ignore Accessibility "press" actions, which is why it uses real clicks.
@@ -72,7 +101,7 @@ This needs the Xcode Command Line Tools. The script downloads Sparkle 2.10.1 and
 
 Self-check: `~/Applications/Tuck.app/Contents/MacOS/Tuck --selftest`
 
-The images in `docs/` are drawn by code: `swift icon.swift docs/icon.png && swift docs/visuals.swift`.
+The images in `docs/` are drawn by code: `python3 docs/draw.py` makes the denim, `swift icon.swift docs/icon.png && swift docs/visuals.swift` the others.
 
 ## Release (maintainer)
 
@@ -92,3 +121,7 @@ The script builds the DMG, the update zip and `appcast.xml`, signs the zip with 
 ## License
 
 MIT. Tuck includes Sparkle, which has its own MIT license (shipped inside the app as `Sparkle LICENSE.txt`).
+
+---
+
+<p align="center"><sub>The denim, the pins and every stitch are drawn by <a href="docs/draw.py">350 lines of Python</a>, not by an image model.<br>It also comes in black: switch GitHub to dark mode.</sub></p>

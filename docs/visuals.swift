@@ -1,4 +1,4 @@
-// Draws the README and release images into docs/: hero, before-after, menu, how-it-works.
+// Draws the README and release images into docs/: hero, before-after, menu.
 // The menu bar contents are made-up examples, not anyone's real apps.
 // Usage, from the repo root: swift icon.swift docs/icon.png && swift docs/visuals.swift
 // With a folder it writes the frames of docs/tuck.webp there instead, 25 a second:
@@ -197,68 +197,7 @@ png("menu", 1100, 700) {
     }
 }
 
-// 4. How it works: the wide divider pushes tucked icons off screen; three steps below.
-png("how-it-works", 1200, 410) {
-    let top = NSRect(x: 0, y: 0, width: 1200, height: 170)
-    wallpaper(top)
-    let edge: CGFloat = 400
-    NSGraphicsContext.saveGraphicsState()
-    NSBezierPath(roundedRect: top, xRadius: 18, yRadius: 18).addClip()
-    rgb(0x000000, 0.38).setFill()
-    NSRect(x: 0, y: 0, width: edge, height: top.height).fill()
-    rgb(0xffffff, 0.08).setFill()
-    NSRect(x: edge, y: 0, width: 1200 - edge, height: 34).fill()
-    NSGraphicsContext.restoreGraphicsState()
-    let right = bar([tuckIcon] + kept, right: 1176, midY: 17)
-    let left = bar(Array(tucked.suffix(5)), right: 210, midY: 17, alpha: 0.45)
-    let divider = NSRect(x: left.last!.maxX + 14, y: 6, width: right[0].minX - left.last!.maxX - 28, height: 22)
-    let outline = NSBezierPath(roundedRect: divider, xRadius: 11, yRadius: 11)
-    outline.lineWidth = 1.5
-    outline.setLineDash([6, 5], count: 2, phase: 0)
-    white.withAlphaComponent(0.85).setStroke()
-    outline.stroke()
-    symbol("chevron.compact.left", divider.maxX - 14, divider.midY, 13, white.withAlphaComponent(0.85))
-    let edgeLine = NSBezierPath()
-    edgeLine.move(to: NSPoint(x: edge, y: 0))
-    edgeLine.line(to: NSPoint(x: edge, y: top.height))
-    edgeLine.lineWidth = 2
-    edgeLine.setLineDash([4, 4], count: 2, phase: 0)
-    white.withAlphaComponent(0.6).setStroke()
-    edgeLine.stroke()
-    text("Screen edge", edge + 10, top.height - 26, 13, .semibold, white.withAlphaComponent(0.75))
-    text("Off screen", 22, top.height - 26, 13, .semibold, white.withAlphaComponent(0.6))
-    // brackets under each part, with what it is
-    let parts: [(CGFloat, CGFloat, String, String)] = [
-        (left.first!.minX, left.last!.maxX, "Tucked icons", "pushed off screen"),
-        (divider.minX, divider.maxX, "Tuck's divider: 10,000 points wide", "too wide to fit, so macOS hides it and everything to its left"),
-        (right.first!.minX, right.last!.maxX, "Always visible", "Tuck's ≡ and the icons you keep")]
-    for (x0, x1, title, body) in parts {
-        let line = NSBezierPath()
-        line.move(to: NSPoint(x: x0, y: 42)); line.line(to: NSPoint(x: x0, y: 48)); line.line(to: NSPoint(x: x1, y: 48)); line.line(to: NSPoint(x: x1, y: 42))
-        line.lineWidth = 1.5
-        white.withAlphaComponent(0.8).setStroke()
-        line.stroke()
-        let tx = x0 < edge && x1 > edge ? edge + 14 : x0  // keep the divider's label clear of the screen-edge line
-        wrapped(title, NSRect(x: tx, y: 60, width: max(x1 - tx, 170), height: 24), 16, .semibold)
-        wrapped(body, NSRect(x: tx, y: 84, width: max(x1 - tx, 170), height: 60), 14, .regular, white.withAlphaComponent(0.75))
-    }
-    let steps = [("Click ≡", "cursorarrow.click", "Tuck reads every menu bar icon through the Accessibility API and lists the tucked ones, one per line."),
-                 ("Pick a line", "hand.point.up.left", "The bar unfolds and Tuck clicks that icon for you, so its menu opens right where it always does."),
-                 ("Close it", "arrow.down.right.and.arrow.up.left", "The bar folds again. Tuck runs no timers, so it uses no CPU until your next click.")]
-    for (i, (title, sym, body)) in steps.enumerated() {
-        let card = NSRect(x: CGFloat(i) * 408, y: 200, width: 384, height: 210)
-        rgb(0x111a3a).setFill()
-        NSBezierPath(roundedRect: card, xRadius: 16, yRadius: 16).fill()
-        blue.setFill()
-        NSBezierPath(ovalIn: NSRect(x: card.minX + 24, y: card.minY + 24, width: 34, height: 34)).fill()
-        text("\(i + 1)", card.minX + 41 - attributed("\(i + 1)", 18, .bold, white).size().width / 2, card.minY + 30, 18, .bold)
-        symbol(sym, card.maxX - 42, card.minY + 41, 22, white.withAlphaComponent(0.7))
-        text(title, card.minX + 24, card.minY + 76, 24, .semibold)
-        wrapped(body, NSRect(x: card.minX + 24, y: card.minY + 116, width: card.width - 48, height: 100), 16, .regular, white.withAlphaComponent(0.78))
-    }
-}
-
-// 5. The film: the bar folds, a click lists the tucked icons, and the picked one opens where it always does.
+// 4. The film: the bar folds, a click lists the tucked icons, and the picked one opens where it always does.
 func film(_ t: CGFloat) {
     func grow(_ from: CGFloat, _ length: CGFloat) -> CGFloat { let x = max(0, min(1, (t - from) / length)); return x * x * (3 - 2 * x) }
     func faded(_ alpha: CGFloat, _ draw: () -> Void) {
@@ -323,4 +262,4 @@ func film(_ t: CGFloat) {
 if let frames {
     for i in 0..<285 { png("\(frames)/\(String(format: "%03d", i))", 1200, 620, scale: 1.4) { film(CGFloat(i) / 25) } }
     print("wrote the frames of tuck.webp")
-} else { print("wrote docs/hero.png, before-after.png, menu.png, how-it-works.png") }
+} else { print("wrote docs/hero.png, before-after.png, menu.png") }
